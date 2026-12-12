@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Teleprompter DESO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<meta name="claude:search" content="A teleprompter for tablets and phones. Load many scripts at once from a text file or by pasting, then play them with adjustable speed, text size and mirror mode. Spanish interface.">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--mute:#5d6b78;--line:#d8dee4;--acc:#0b6e8f;--on:#fff;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f151b;--card:#18212a;--ink:#eef2f5;--mute:#9aa8b5;--line:#2b3742;--acc:#4cc3e6;--on:#062430}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f151b;--card:#18212a;--ink:#eef2f5;--mute:#9aa8b5;--line:#2b3742;--acc:#4cc3e6;--on:#062430}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 var(--font);-webkit-text-size-adjust:100%}
+button,.btn{font:inherit;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+#home{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 40px}
+h1{margin:0 0 4px;font-size:28px}
+.sub{color:var(--mute);margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#load{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+#load textarea{width:100%;height:190px;font:15px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin:8px 0}
+#load pre{background:var(--bg);border-radius:8px;padding:10px;overflow-x:auto;margin:8px 0;font-size:14px}
+#msg{min-height:1.4em;color:var(--acc);margin:4px 0;font-weight:600}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+li{display:flex;gap:8px}
+li button.open{flex:1;justify-content:flex-start;text-align:left;padding:10px 14px;flex-direction:column;align-items:flex-start;gap:2px}
+li small{color:var(--mute)}
+li.done b{text-decoration:line-through;color:var(--mute)}
+#edit{display:flex;flex-direction:column;gap:10px}
+#edit input,#edit textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#edit textarea{height:50vh}
+li .ed{width:52px;padding:0;font-size:20px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--acc)}
+li .chk{width:52px;padding:0;font-size:20px}
+li.done .chk{background:var(--acc);color:var(--on);border-color:var(--acc)}
+</style>
+<main id="home">
+<h1>Teleprompter</h1>
+<div id="main">
+<p class="sub">Toque un guion para leerlo, ✎ para editarlo y ✓ cuando ya esté grabado.</p>
+<div class="bar"><button class="pri" id="showLoad">Cargar guiones</button><button id="new">Nuevo guion</button><button id="wipe">Borrar todo</button></div>
+<div class="opts">
+<label><input type="checkbox" id="ohide">Ocultar controles al dar play</label>
+<label><input type="checkbox" id="omirror">Modo espejo</label>
+</div>
+<section id="load" hidden>
+<strong>Formato</strong>: cada guion empieza con <code>##</code> y el título. Todo lo que sigue es lo que se lee.
+<pre>## Título del primer video
+Texto que va a leer.
+
+Llamada a la acción.
+
+## Título del segundo video
+Texto que va a leer.</pre>
+<div class="bar"><label class="btn" for="file">Elegir archivo .txt</label><input type="file" id="file" accept=".txt,.md,text/plain" hidden></div>
+<textarea id="paste" aria-label="Pegar guiones" placeholder="O pegue aquí los guiones con ese formato"></textarea>
+<div class="bar"><button class="pri" id="add">Agregar a la lista</button><button id="replace">Reemplazar la lista</button></div>
+</section>
+<p id="msg" role="status"></p>
+<p style="color:var(--mute);font-size:13px;margin:0 0 8px">Versión 4 · velocidad máxima 800</p>
+<ol id="list"></ol>
+</div>
+<section id="edit" hidden>
+<label for="etitle">Título</label><input id="etitle">
+<label for="ebody">Texto que va a leer</label><textarea id="ebody"></textarea>
+<div class="bar"><button class="pri" id="esave">Guardar</button><button id="ecancel">Cancelar</button><button id="edel">Eliminar</button></div>
+<p id="emsg" role="status"></p>
+</section>
+</main>
+<style>
+#stage{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#view{flex:1;overflow:hidden;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+#text{max-width:900px;margin:0 auto;padding:30vh 24px 70vh;font-weight:600;line-height:1.4;white-space:pre-wrap;will-change:transform}
+#stage.mirror #view{transform:scaleX(-1)}
+#guide{position:absolute;left:0;top:calc(env(safe-area-inset-top) + 30vh);width:14px;height:4px;background:#4cc3e6;pointer-events:none}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:140px;font-weight:700;pointer-events:none}
+#ctl{background:#111820;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+#ctl button{background:#1d2833;border-color:#32414f;color:#fff;min-width:46px}
+#ctl button.pri{background:#4cc3e6;color:#062430;border-color:#4cc3e6;min-width:110px}
+#ctl button[aria-pressed="true"]{background:#fff;color:#000}
+.grp{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.grp span{min-width:74px;text-align:center;font-size:14px}
+#speed{width:min(260px,40vw);min-height:46px;accent-color:#4cc3e6}
+#stage.live #ctl,#stage.live #guide{display:none}
+#name{width:100%;text-align:center;font-size:14px;color:#9aa8b5}
+</style>
+<div id="stage" hidden>
+<div id="view"><div id="text"></div></div>
+<div id="guide"></div>
+<div id="count" hidden></div>
+<div id="ctl">
+<div id="name"></div>
+<button id="back">✕ Lista</button>
+<button id="prev" aria-label="Guion anterior">‹</button>
+<button id="restart" aria-label="Volver al inicio">↺</button>
+<button class="pri" id="play">▶ Iniciar</button>
+<button id="next" aria-label="Guion siguiente">›</button>
+<div class="grp"><button id="slow" aria-label="Más lento">−</button><input type="range" id="speed" min="100" max="800" step="10" aria-label="Velocidad"><button id="fast" aria-label="Más rápido">+</button><span id="wpmv"></span></div>
+<div class="grp"><button id="small" aria-label="Letra más pequeña">A−</button><button id="big" aria-label="Letra más grande">A+</button></div>
+<button id="mirror" aria-pressed="false">Espejo</button>
+<button id="editing">✎ Editar</button>
+</div>
+</div>
+<script id="seed" type="text/plain">## ¿Digitan lo mismo tres veces?
+¿Sus empleados copian información de un sistema a otro? Mire una sola venta. Alguien la anota. Otra persona la pasa a Excel. Luego alguien la vuelve a digitar para facturarla. Tres veces el mismo dato. Y tres oportunidades de equivocarse. El problema no es su equipo. Es que sus herramientas no se comunican. Con una integración, el dato se escribe una sola vez y llega a donde se necesita. Antes de contratar a alguien más, revise cuántas veces digitan lo mismo.
+
+Compártale este video a quien administra esos procesos con usted.
+
+## No mande a programar todavía
+¿Su empresa necesita un sistema propio? Tal vez no. Si su proceso es como el de la mayoría, un software que ya existe puede ser suficiente y estar listo antes. El desarrollo personalizado empieza a tener sentido cuando su equipo vive haciendo excepciones: un Excel aparte, apuntes aparte, mensajes para completar lo que el sistema no hace. Haga esta prueba: cuente cuántas cosas resuelven fuera del sistema cada semana. Esa lista le dice mucho más que una demostración.
+
+Guarde este video antes de comprar o mandar a desarrollar algo.
+
+## Pedidos perdidos en el chat
+¿Los pedidos de su empresa viven en un chat de WhatsApp? Imagine una distribuidora, como ejemplo. El cliente escribe. Alguien copia el pedido. Alguien pregunta en bodega si hay producto. Alguien más factura. Si un mensaje se pierde, se puede perder la venta. Ahora imagine que cada pedido entra a un solo sistema, muestra su estado y avisa a quien le toca actuar. Nadie tiene que preguntar «¿ya salió?». Eso se puede diseñar según la forma en que su empresa vende.
+
+Agende una llamada con nuestro equipo y revisemos sus pedidos.
+
+## Quizá todavía no necesita IA
+Antes de meter inteligencia artificial en su empresa, revise esto: ¿sabe cuánto vendió hoy sin preguntarle a nadie? Si la respuesta es no, su primer problema es otro. La información está dispersa. Una parte en Excel, otra en cuadernos, otra en la cabeza de alguien. La inteligencia artificial puede ayudar en tareas específicas. Pero con datos desordenados, es difícil que le dé respuestas confiables. Primero ordene el proceso. Después conecte la información. Y entonces decida si la necesita.
+
+¿Qué dato le cuesta más conseguir en su empresa? Comente.
+
+## ¿La caja no cuadra?
+¿Cerrar la caja le toma más tiempo del que debería? Revisar tiquetes, sumar a mano, comparar con los comprobantes de SINPE y buscar dónde está la diferencia. Y al día siguiente, lo mismo. Un sistema de punto de venta registra cada venta y su forma de pago en el momento. Al cierre, usted compara lo que debería haber contra lo que hay. Si algo no cuadra, tiene por dónde empezar a buscar. No se trata solo de cobrar. Se trata de controlar su negocio.
+
+Agende una llamada con nuestro equipo y veamos su cierre de caja.
+
+## Antes de escribir código
+Un sistema puede fallar antes de que alguien escriba una línea de código. ¿Por qué? Porque se programa lo que se pidió, no lo que se necesitaba. Por eso, en DESO primero preguntamos. ¿Quién hace esta tarea? ¿Qué pasa si esa persona no llega? ¿Dónde se atrasa? ¿Qué excepciones tiene? Las respuestas pueden cambiar el proyecto completo. Después diseñamos, desarrollamos y probamos. Antes de pedir una cotización, tenga esas respuestas a mano.
+
+Guarde estas preguntas para su próximo proyecto.
+
+## ¿Y si esa persona falta?
+¿Hay alguien en su empresa que no puede faltar ni un día? Es la única persona que sabe cómo se calcula ese precio, dónde está ese archivo o qué cliente tiene un trato especial. Mientras está, todo funciona. Cuando falta, la operación se frena. No es culpa suya. Es conocimiento que nunca se convirtió en proceso. Empiece por escribir lo que solo esa persona sabe. Después, lleve esas reglas a un sistema que el equipo pueda usar.
+
+Envíele este video a su socio. Seguro ya pensó en alguien.
+
+## Lo barato, ¿cuánto cuesta?
+Un software barato puede salirle muy caro. No siempre, pero pasa. La mensualidad es baja. Luego descubre que no genera el reporte que ocupa, no se conecta con su tienda y su equipo completa a mano lo que falta. Ese tiempo también se paga, aunque no venga en la factura. Tampoco significa que lo caro sea mejor. Antes de decidir, sume el precio, las horas de trabajo manual y lo que costaría cambiarse después.
+
+¿Le ha pasado con algún sistema? Cuéntelo en comentarios, sin mencionar marcas.
+
+## ¿De quién es su sistema?
+Si su proveedor de software desaparece mañana, ¿qué pasa con su empresa? Antes de contratar un desarrollo, deje cuatro cosas por escrito. Una: quién es dueño del código. Dos: cómo puede sacar sus datos. Tres: a nombre de quién están el dominio, el servidor y las cuentas. Cuatro: qué documentación recibe. No es desconfianza. Es orden. Un buen proveedor debería responderle con claridad antes de empezar.
+
+Guarde este video y úselo en su próxima reunión.
+
+## Facturas perdidas en el correo
+¿Las facturas de sus proveedores llegan a varios correos distintos? Después alguien las busca, descarga los archivos, revisa cuáles faltan por aceptar y arma un Excel para contabilidad. Si una se queda enterrada, el problema puede aparecer a fin de mes. Un sistema de recepción de facturas electrónicas las reúne en un solo lugar, para ver cuáles están pendientes y quién debe revisarlas. Menos búsqueda. Más control antes del cierre.
+
+Agende una llamada con nuestro equipo.
+
+## Vendió algo que no tenía
+¿Su tienda en línea ofrece productos que ya no hay en bodega? Pasa cuando la tienda va por un lado y el inventario por otro. Alguien tiene que actualizar las dos a mano. Y en un día movido, no alcanza. Pongamos un ejemplo: queda una sola unidad y se vende en el local. Si los sistemas están integrados, la tienda en línea se actualiza y deja de ofrecerla. Integrar significa eso: que un sistema le avise al otro.
+
+Compártalo con quien maneja sus ventas en línea.
+
+## No digitalice el desorden
+Digitalizar un mal proceso no lo arregla. Puede hacer que el desorden avance más rápido. Piense en una compra que necesita cinco aprobaciones. Si la pasa a un sistema sin revisarla, tendrá cinco aprobaciones en pantalla. Igual de lentas. Por eso, cuando analizamos un proceso, preguntamos en cada paso: ¿para qué existe? ¿Quién lo necesita? ¿Qué pasa si lo quitamos? A veces la mejora es eliminar un paso, no programarlo. Y no hay que cambiar todo de una vez.
+
+¿Qué paso eliminaría hoy en su empresa? Comente.
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function parse(t){
+  var out=[],cur=null;
+  t.replace(/^﻿/,'').split(/\r?\n/).forEach(function(l){
+    var m=l.match(/^\s*##\s*(.+)$/);
+    if(m){cur={t:m[1].trim(),b:''};out.push(cur)}else if(cur){cur.b+=l+'\n'}
+  });
+  out.forEach(function(s){s.b=s.b.trim()});
+  return out.filter(function(s){return s.b});
+}
+var items=get('tp.items',null); if(!items) items=parse($('seed').textContent);
+var cfg=get('tp.cfg',{wpm:140,size:44,mirror:false});
+cfg.wpm=Math.max(100,Math.min(800,cfg.wpm));
+// v2: espejo activo por defecto, también para quien ya tenía ajustes guardados
+if(cfg.v!==2){cfg.v=2;cfg.mirror=true;cfg.hide=true;put('tp.cfg',cfg)}
+var idx=0,playing=false,pos=0,last=0,raf=0,timer=0,lock=null;
+function save(){if(!put('tp.items',items))$('msg').textContent='Este navegador no permite guardar. Los guiones se perderán al cerrar.'}
+function words(s){return s.split(/\s+/).filter(Boolean).length}
+function render(){
+  var ol=$('list');ol.textContent='';
+  items.forEach(function(s,i){
+    var li=document.createElement('li');if(s.done)li.className='done';
+    var o=document.createElement('button');o.className='open';
+    var b=document.createElement('b');b.textContent=(i+1)+'. '+s.t;
+    var m=document.createElement('small');m.textContent=words(s.b)+' palabras · '+Math.round(words(s.b)/cfg.wpm*60)+' s';
+    o.append(b,m);o.onclick=function(){open(i)};
+    var c=document.createElement('button');c.className='chk';c.textContent='✓';
+    c.setAttribute('aria-pressed',!!s.done);c.setAttribute('aria-label','Marcar como grabado: '+s.t);
+    c.onclick=function(){s.done=!s.done;save();render()};
+    var ed=document.createElement('button');ed.className='ed';ed.textContent='✎';
+    ed.setAttribute('aria-label','Editar: '+s.t);ed.onclick=function(){edit(i)};
+    li.append(o,ed,c);ol.append(li);
+  });
+  if(!items.length){var e=document.createElement('li');e.textContent='No hay guiones. Toque “Cargar guiones”.';ol.append(e)}
+}
+function maxPos(){
+  var t=$('text');
+  return Math.max(0,t.offsetHeight-parseFloat(getComputedStyle(t).paddingBottom)-$('view').clientHeight*.3);
+}
+var ratio=0,drag=null;
+function place(){
+  var m=maxPos();pos=Math.max(0,Math.min(pos,m));ratio=m?pos/m:0;
+  $('text').style.transform='translate3d(0,'+(-pos)+'px,0)';
+}
+function apply(){
+  $('text').style.fontSize=cfg.size+'px';
+  $('stage').classList.toggle('mirror',cfg.mirror);
+  $('mirror').setAttribute('aria-pressed',cfg.mirror);
+  $('speed').value=cfg.wpm;
+  if(items[idx])$('wpmv').textContent=cfg.wpm+' pal/min · '+Math.round(words(items[idx].b)/cfg.wpm*60)+' s';
+  put('tp.cfg',cfg);
+}
+function resize(){pos=ratio*maxPos();place()}
+function open(i){
+  stop();idx=(i+items.length)%items.length;
+  $('text').textContent=items[idx].b;
+  $('name').textContent=(idx+1)+' de '+items.length+' · '+items[idx].t;
+  $('home').hidden=true;$('stage').hidden=false;apply();pos=0;place();
+}
+var installed=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+function full(){
+  var el=$('stage'),f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(installed||!f||document.fullscreenElement||document.webkitFullscreenElement)return;
+  try{var p=f.call(el);p&&p.catch(function(){})}catch(e){}
+}
+function unfull(){
+  var f=document.exitFullscreen||document.webkitExitFullscreen;
+  if(!(document.fullscreenElement||document.webkitFullscreenElement))return;
+  try{var p=f.call(document);p&&p.catch(function(){})}catch(e){}
+}
+function close(){stop();unfull();$('stage').hidden=true;$('home').hidden=false;render()}
+function speed(){
+  return maxPos()/(words(items[idx].b)/cfg.wpm*60);
+}
+function frame(now){
+  if(!playing)return;
+  var dt=Math.max(0,Math.min(now-last,100))/1000;last=now;
+  if(!drag){pos+=speed()*dt;place();if(pos>=maxPos()){stop();return}}
+  raf=requestAnimationFrame(frame);
+}
+function stop(){
+  playing=false;$('stage').classList.remove('live');cancelAnimationFrame(raf);clearInterval(timer);$('count').hidden=true;
+  $('play').textContent='▶ Iniciar';
+  if(lock){lock.release().catch(function(){});lock=null}
+}
+function start(){
+  if(pos>=maxPos()-1){pos=0;place()}
+  $('play').textContent='❚❚ Pausa';
+  $('stage').classList.toggle('live',cfg.hide);full();
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(l){lock=l}).catch(function(){})}catch(e){}
+  var go=function(){playing=true;last=performance.now();raf=requestAnimationFrame(frame)};
+  if(pos>5){go();return}
+  var n=3;$('count').textContent=n;$('count').hidden=false;
+  timer=setInterval(function(){n--;if(n){$('count').textContent=n}else{clearInterval(timer);$('count').hidden=true;go()}},1000);
+}
+function toggle(){if(playing||!$('count').hidden)stop();else start()}
+$('play').onclick=toggle;
+$('view').addEventListener('pointerdown',function(e){drag={y:e.clientY,p:pos,moved:false};this.setPointerCapture(e.pointerId)});
+$('view').addEventListener('pointermove',function(e){
+  if(!drag)return;var d=e.clientY-drag.y;if(Math.abs(d)>8)drag.moved=true;
+  if(drag.moved){pos=drag.p-d;place()}
+});
+$('view').addEventListener('pointerup',function(){var d=drag;drag=null;if(d&&!d.moved)toggle()});
+$('view').addEventListener('pointercancel',function(){drag=null});
+$('view').addEventListener('wheel',function(e){pos+=e.deltaY;place()},{passive:true});
+window.addEventListener('resize',function(){if(!$('stage').hidden)resize()});
+$('speed').oninput=function(){cfg.wpm=+this.value;apply()};
+$('back').onclick=close;
+$('prev').onclick=function(){open(idx-1)};
+$('next').onclick=function(){open(idx+1)};
+$('restart').onclick=function(){stop();pos=0;place()};
+function change(k,d,min,max){cfg[k]=Math.max(min,Math.min(max,cfg[k]+d));apply();if(k==='size')resize()}
+$('slow').onclick=function(){change('wpm',-20,100,800)};
+$('fast').onclick=function(){change('wpm',20,100,800)};
+$('small').onclick=function(){change('size',-4,24,100)};
+$('big').onclick=function(){change('size',4,24,100)};
+$('mirror').onclick=function(){cfg.mirror=!cfg.mirror;$('omirror').checked=cfg.mirror;apply()};
+$('ohide').checked=cfg.hide;$('omirror').checked=cfg.mirror;
+$('ohide').onchange=function(){cfg.hide=this.checked;put('tp.cfg',cfg)};
+$('omirror').onchange=function(){cfg.mirror=this.checked;put('tp.cfg',cfg)};
+document.addEventListener('keydown',function(e){
+  if($('stage').hidden||e.target.type==='range')return;
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  else if(e.key==='ArrowUp'){e.preventDefault();change('wpm',20,100,800)}
+  else if(e.key==='ArrowDown'){e.preventDefault();change('wpm',-20,100,800)}
+  else if(e.key==='ArrowRight')open(idx+1)
+  else if(e.key==='ArrowLeft')open(idx-1)
+  else if(e.key==='Escape')close();
+});
+function load(replace){
+  var n=parse($('paste').value);
+  if(!n.length){$('msg').textContent='No encontré guiones. Cada uno debe empezar con ## y el título, y tener texto debajo.';return}
+  items=replace?n:items.concat(n);save();$('paste').value='';$('load').hidden=true;
+  $('msg').textContent=n.length+(n.length===1?' guion cargado.':' guiones cargados.');render();
+}
+$('showLoad').onclick=function(){$('load').hidden=!$('load').hidden};
+$('add').onclick=function(){load(false)};
+$('replace').onclick=function(){load(true)};
+$('file').onchange=function(){
+  var f=this.files[0];if(!f)return;
+  f.text().then(function(t){$('paste').value=t;$('msg').textContent=parse(t).length+' guiones en el archivo. Elija Agregar o Reemplazar.'});
+  this.value='';
+};
+var editIdx=-1,delArmed=0;
+function edit(i){
+  editIdx=i;$('etitle').value=i<0?'':items[i].t;$('ebody').value=i<0?'':items[i].b;
+  $('edel').hidden=i<0;$('edel').textContent='Eliminar';delArmed=0;$('emsg').textContent='';
+  $('main').hidden=true;$('edit').hidden=false;window.scrollTo(0,0);
+}
+function leave(msg){$('edit').hidden=true;$('main').hidden=false;$('msg').textContent=msg||'';render()}
+$('new').onclick=function(){edit(-1)};
+$('ecancel').onclick=function(){leave()};
+$('esave').onclick=function(){
+  var b=$('ebody').value.trim(),t=$('etitle').value.trim()||'Sin título';
+  if(!b){$('emsg').textContent='Escriba el texto antes de guardar.';return}
+  if(editIdx<0)items.push({t:t,b:b});else{items[editIdx].t=t;items[editIdx].b=b}
+  save();leave('Guion guardado.');
+};
+$('edel').onclick=function(){
+  if(!delArmed){delArmed=1;this.textContent='Toque otra vez para eliminar';return}
+  items.splice(editIdx,1);save();leave('Guion eliminado.');
+};
+$('editing').onclick=function(){var i=idx;close();edit(i)};
+var armed=0;
+$('wipe').onclick=function(){
+  var b=this;
+  if(!armed){b.textContent='Toque otra vez para borrar';armed=setTimeout(function(){armed=0;b.textContent='Borrar todo'},3000);return}
+  clearTimeout(armed);armed=0;b.textContent='Borrar todo';items=[];save();render();
+};
+render();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+  try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+}
+})();
+</script>
+</body>
+</html>
