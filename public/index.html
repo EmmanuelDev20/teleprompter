@@ -47,6 +47,10 @@ li .ed{width:52px;padding:0;font-size:20px}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .opts label{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .opts input{width:22px;height:22px;accent-color:var(--acc)}
+.seg button[aria-pressed="true"],#sort[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+li .mv{width:52px;padding:0}
+button:disabled{opacity:.35;cursor:default}
 li .chk{width:52px;padding:0;font-size:20px}
 li.done .chk{background:var(--acc);color:var(--on);border-color:var(--acc)}
 </style>
@@ -73,7 +77,8 @@ Texto que va a leer.</pre>
 <div class="bar"><button class="pri" id="add">Agregar a la lista</button><button id="replace">Reemplazar la lista</button></div>
 </section>
 <p id="msg" role="status"></p>
-<p style="color:var(--mute);font-size:13px;margin:0 0 8px">Versión 4 · velocidad máxima 800</p>
+<p style="color:var(--mute);font-size:13px;margin:0 0 8px">Versión 5</p>
+<div class="seg"><button id="fall"></button><button id="fpend"></button><button id="sort" aria-pressed="false">↕ Reordenar</button></div>
 <ol id="list"></ol>
 </div>
 <section id="edit" hidden>
@@ -117,66 +122,6 @@ Texto que va a leer.</pre>
 <button id="editing">✎ Editar</button>
 </div>
 </div>
-<script id="seed" type="text/plain">## ¿Digitan lo mismo tres veces?
-¿Sus empleados copian información de un sistema a otro? Mire una sola venta. Alguien la anota. Otra persona la pasa a Excel. Luego alguien la vuelve a digitar para facturarla. Tres veces el mismo dato. Y tres oportunidades de equivocarse. El problema no es su equipo. Es que sus herramientas no se comunican. Con una integración, el dato se escribe una sola vez y llega a donde se necesita. Antes de contratar a alguien más, revise cuántas veces digitan lo mismo.
-
-Compártale este video a quien administra esos procesos con usted.
-
-## No mande a programar todavía
-¿Su empresa necesita un sistema propio? Tal vez no. Si su proceso es como el de la mayoría, un software que ya existe puede ser suficiente y estar listo antes. El desarrollo personalizado empieza a tener sentido cuando su equipo vive haciendo excepciones: un Excel aparte, apuntes aparte, mensajes para completar lo que el sistema no hace. Haga esta prueba: cuente cuántas cosas resuelven fuera del sistema cada semana. Esa lista le dice mucho más que una demostración.
-
-Guarde este video antes de comprar o mandar a desarrollar algo.
-
-## Pedidos perdidos en el chat
-¿Los pedidos de su empresa viven en un chat de WhatsApp? Imagine una distribuidora, como ejemplo. El cliente escribe. Alguien copia el pedido. Alguien pregunta en bodega si hay producto. Alguien más factura. Si un mensaje se pierde, se puede perder la venta. Ahora imagine que cada pedido entra a un solo sistema, muestra su estado y avisa a quien le toca actuar. Nadie tiene que preguntar «¿ya salió?». Eso se puede diseñar según la forma en que su empresa vende.
-
-Agende una llamada con nuestro equipo y revisemos sus pedidos.
-
-## Quizá todavía no necesita IA
-Antes de meter inteligencia artificial en su empresa, revise esto: ¿sabe cuánto vendió hoy sin preguntarle a nadie? Si la respuesta es no, su primer problema es otro. La información está dispersa. Una parte en Excel, otra en cuadernos, otra en la cabeza de alguien. La inteligencia artificial puede ayudar en tareas específicas. Pero con datos desordenados, es difícil que le dé respuestas confiables. Primero ordene el proceso. Después conecte la información. Y entonces decida si la necesita.
-
-¿Qué dato le cuesta más conseguir en su empresa? Comente.
-
-## ¿La caja no cuadra?
-¿Cerrar la caja le toma más tiempo del que debería? Revisar tiquetes, sumar a mano, comparar con los comprobantes de SINPE y buscar dónde está la diferencia. Y al día siguiente, lo mismo. Un sistema de punto de venta registra cada venta y su forma de pago en el momento. Al cierre, usted compara lo que debería haber contra lo que hay. Si algo no cuadra, tiene por dónde empezar a buscar. No se trata solo de cobrar. Se trata de controlar su negocio.
-
-Agende una llamada con nuestro equipo y veamos su cierre de caja.
-
-## Antes de escribir código
-Un sistema puede fallar antes de que alguien escriba una línea de código. ¿Por qué? Porque se programa lo que se pidió, no lo que se necesitaba. Por eso, en DESO primero preguntamos. ¿Quién hace esta tarea? ¿Qué pasa si esa persona no llega? ¿Dónde se atrasa? ¿Qué excepciones tiene? Las respuestas pueden cambiar el proyecto completo. Después diseñamos, desarrollamos y probamos. Antes de pedir una cotización, tenga esas respuestas a mano.
-
-Guarde estas preguntas para su próximo proyecto.
-
-## ¿Y si esa persona falta?
-¿Hay alguien en su empresa que no puede faltar ni un día? Es la única persona que sabe cómo se calcula ese precio, dónde está ese archivo o qué cliente tiene un trato especial. Mientras está, todo funciona. Cuando falta, la operación se frena. No es culpa suya. Es conocimiento que nunca se convirtió en proceso. Empiece por escribir lo que solo esa persona sabe. Después, lleve esas reglas a un sistema que el equipo pueda usar.
-
-Envíele este video a su socio. Seguro ya pensó en alguien.
-
-## Lo barato, ¿cuánto cuesta?
-Un software barato puede salirle muy caro. No siempre, pero pasa. La mensualidad es baja. Luego descubre que no genera el reporte que ocupa, no se conecta con su tienda y su equipo completa a mano lo que falta. Ese tiempo también se paga, aunque no venga en la factura. Tampoco significa que lo caro sea mejor. Antes de decidir, sume el precio, las horas de trabajo manual y lo que costaría cambiarse después.
-
-¿Le ha pasado con algún sistema? Cuéntelo en comentarios, sin mencionar marcas.
-
-## ¿De quién es su sistema?
-Si su proveedor de software desaparece mañana, ¿qué pasa con su empresa? Antes de contratar un desarrollo, deje cuatro cosas por escrito. Una: quién es dueño del código. Dos: cómo puede sacar sus datos. Tres: a nombre de quién están el dominio, el servidor y las cuentas. Cuatro: qué documentación recibe. No es desconfianza. Es orden. Un buen proveedor debería responderle con claridad antes de empezar.
-
-Guarde este video y úselo en su próxima reunión.
-
-## Facturas perdidas en el correo
-¿Las facturas de sus proveedores llegan a varios correos distintos? Después alguien las busca, descarga los archivos, revisa cuáles faltan por aceptar y arma un Excel para contabilidad. Si una se queda enterrada, el problema puede aparecer a fin de mes. Un sistema de recepción de facturas electrónicas las reúne en un solo lugar, para ver cuáles están pendientes y quién debe revisarlas. Menos búsqueda. Más control antes del cierre.
-
-Agende una llamada con nuestro equipo.
-
-## Vendió algo que no tenía
-¿Su tienda en línea ofrece productos que ya no hay en bodega? Pasa cuando la tienda va por un lado y el inventario por otro. Alguien tiene que actualizar las dos a mano. Y en un día movido, no alcanza. Pongamos un ejemplo: queda una sola unidad y se vende en el local. Si los sistemas están integrados, la tienda en línea se actualiza y deja de ofrecerla. Integrar significa eso: que un sistema le avise al otro.
-
-Compártalo con quien maneja sus ventas en línea.
-
-## No digitalice el desorden
-Digitalizar un mal proceso no lo arregla. Puede hacer que el desorden avance más rápido. Piense en una compra que necesita cinco aprobaciones. Si la pasa a un sistema sin revisarla, tendrá cinco aprobaciones en pantalla. Igual de lentas. Por eso, cuando analizamos un proceso, preguntamos en cada paso: ¿para qué existe? ¿Quién lo necesita? ¿Qué pasa si lo quitamos? A veces la mejora es eliminar un paso, no programarlo. Y no hay que cambiar todo de una vez.
-
-¿Qué paso eliminaría hoy en su empresa? Comente.
-</script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -191,7 +136,7 @@ function parse(t){
   out.forEach(function(s){s.b=s.b.trim()});
   return out.filter(function(s){return s.b});
 }
-var items=get('tp.items',null); if(!items) items=parse($('seed').textContent);
+var items=get('tp.items',[]);
 var cfg=get('tp.cfg',{wpm:140,size:44,mirror:false});
 cfg.wpm=Math.max(100,Math.min(800,cfg.wpm));
 // v2: espejo activo por defecto, también para quien ya tenía ajustes guardados
@@ -199,22 +144,49 @@ if(cfg.v!==2){cfg.v=2;cfg.mirror=true;cfg.hide=true;put('tp.cfg',cfg)}
 var idx=0,playing=false,pos=0,last=0,raf=0,timer=0,lock=null;
 function save(){if(!put('tp.items',items))$('msg').textContent='Este navegador no permite guardar. Los guiones se perderán al cerrar.'}
 function words(s){return s.split(/\s+/).filter(Boolean).length}
+var sorting=false;
+function visible(){
+  var v=[];items.forEach(function(s,i){if(cfg.filter!=='pend'||!s.done)v.push(i)});return v;
+}
+function swap(i,j){var t=items[i];items[i]=items[j];items[j]=t;save();render()}
+function btn(cls,text,label,fn){
+  var b=document.createElement('button');b.className=cls;b.textContent=text;b.setAttribute('aria-label',label);b.onclick=fn;return b;
+}
 function render(){
-  var ol=$('list');ol.textContent='';
-  items.forEach(function(s,i){
-    var li=document.createElement('li');if(s.done)li.className='done';
+  var ol=$('list'),vis=visible();ol.textContent='';
+  $('fall').textContent='Todos ('+items.length+')';
+  $('fpend').textContent='Pendientes ('+items.filter(function(s){return !s.done}).length+')';
+  $('fall').setAttribute('aria-pressed',cfg.filter!=='pend');
+  $('fpend').setAttribute('aria-pressed',cfg.filter==='pend');
+  $('sort').setAttribute('aria-pressed',sorting);
+  $('sort').textContent=sorting?'Listo':'↕ Reordenar';
+  vis.forEach(function(i,n){
+    var s=items[i],li=document.createElement('li');if(s.done)li.className='done';
     var o=document.createElement('button');o.className='open';
     var b=document.createElement('b');b.textContent=(i+1)+'. '+s.t;
     var m=document.createElement('small');m.textContent=words(s.b)+' palabras · '+Math.round(words(s.b)/cfg.wpm*60)+' s';
-    o.append(b,m);o.onclick=function(){open(i)};
-    var c=document.createElement('button');c.className='chk';c.textContent='✓';
-    c.setAttribute('aria-pressed',!!s.done);c.setAttribute('aria-label','Marcar como grabado: '+s.t);
-    c.onclick=function(){s.done=!s.done;save();render()};
-    var ed=document.createElement('button');ed.className='ed';ed.textContent='✎';
-    ed.setAttribute('aria-label','Editar: '+s.t);ed.onclick=function(){edit(i)};
-    li.append(o,ed,c);ol.append(li);
+    o.append(b,m);o.onclick=function(){open(i)};li.append(o);
+    if(sorting){
+      var up=btn('mv','▲','Subir: '+s.t,function(){swap(i,vis[n-1])});up.disabled=n===0;
+      var down=btn('mv','▼','Bajar: '+s.t,function(){swap(i,vis[n+1])});down.disabled=n===vis.length-1;
+      li.append(up,down);
+    }else{
+      var c=btn('chk','✓','Marcar como grabado: '+s.t,function(){s.done=!s.done;save();render()});
+      c.setAttribute('aria-pressed',!!s.done);
+      li.append(btn('ed','✎','Editar: '+s.t,function(){edit(i)}),c);
+    }
+    ol.append(li);
   });
-  if(!items.length){var e=document.createElement('li');e.textContent='No hay guiones. Toque “Cargar guiones”.';ol.append(e)}
+  if(!vis.length){
+    var e=document.createElement('li');
+    e.textContent=items.length?'No quedan guiones pendientes.':'No hay guiones. Toque “Cargar guiones”.';ol.append(e);
+  }
+}
+// anterior / siguiente respetan el filtro
+function step(d){
+  var v=visible();if(!v.length)return;
+  var list=v.filter(function(i){return d>0?i>idx:i<idx});
+  open(list.length?(d>0?list[0]:list[list.length-1]):(d>0?v[0]:v[v.length-1]));
 }
 function maxPos(){
   var t=$('text');
@@ -289,8 +261,8 @@ $('view').addEventListener('wheel',function(e){pos+=e.deltaY;place()},{passive:t
 window.addEventListener('resize',function(){if(!$('stage').hidden)resize()});
 $('speed').oninput=function(){cfg.wpm=+this.value;apply()};
 $('back').onclick=close;
-$('prev').onclick=function(){open(idx-1)};
-$('next').onclick=function(){open(idx+1)};
+$('prev').onclick=function(){step(-1)};
+$('next').onclick=function(){step(1)};
 $('restart').onclick=function(){stop();pos=0;place()};
 function change(k,d,min,max){cfg[k]=Math.max(min,Math.min(max,cfg[k]+d));apply();if(k==='size')resize()}
 $('slow').onclick=function(){change('wpm',-20,100,800)};
@@ -306,8 +278,8 @@ document.addEventListener('keydown',function(e){
   if(e.code==='Space'){e.preventDefault();toggle()}
   else if(e.key==='ArrowUp'){e.preventDefault();change('wpm',20,100,800)}
   else if(e.key==='ArrowDown'){e.preventDefault();change('wpm',-20,100,800)}
-  else if(e.key==='ArrowRight')open(idx+1)
-  else if(e.key==='ArrowLeft')open(idx-1)
+  else if(e.key==='ArrowRight')step(1)
+  else if(e.key==='ArrowLeft')step(-1)
   else if(e.key==='Escape')close();
 });
 function load(replace){
@@ -331,6 +303,9 @@ function edit(i){
   $('main').hidden=true;$('edit').hidden=false;window.scrollTo(0,0);
 }
 function leave(msg){$('edit').hidden=true;$('main').hidden=false;$('msg').textContent=msg||'';render()}
+$('fall').onclick=function(){cfg.filter='all';put('tp.cfg',cfg);render()};
+$('fpend').onclick=function(){cfg.filter='pend';put('tp.cfg',cfg);render()};
+$('sort').onclick=function(){sorting=!sorting;render()};
 $('new').onclick=function(){edit(-1)};
 $('ecancel').onclick=function(){leave()};
 $('esave').onclick=function(){
